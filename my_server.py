@@ -1,8 +1,9 @@
 from fastmcp import FastMCP
 from datetime import datetime
+import random
 
 # Initialize the server with a name
-mcp = FastMCP("my-first-server")
+mcp = FastMCP("My first server")
 
 
 # Define a tool using the @mcp.tool decorator
@@ -24,11 +25,28 @@ def get_weather(city: str) -> dict:
         return {"city": city, "temp": 70, "condition": "unknown"}
 
 
+# --- TOOL 1: Get Time (Upgraded) ---
 @mcp.tool
 def get_time(timezone: str = "UTC") -> str:
-    """Get the current time in a specified timezone."""
+    """
+    Returns the current time.
+    timezone: Can be 'Local' or a specific IANA timezone like 'America/New_York',
+    'Europe/London', 'Asia/Tokyo', 'Asia/Kolkata', 'Australia/Sydney'.
+    """
     # Simplified - in production use pytz or zoneinfo
     return f"Current time ({timezone}): {datetime.now().strftime('%H:%M:%S')}"
+    try:
+        if timezone.lower() == "local":
+            # Get system local time
+            now = datetime.datetime.now()
+            location = "Local System Time"
+        else:
+            # Get specific timezone time
+            now = datetime.datetime.now(ZoneInfo(timezone))
+            location = timezone
+        return f"Time in {location}: {now.strftime('%H:%M:%S')}"
+    except Exception:
+        return f"Error: '{timezone}' is not a valid timezone. Try formats like 'Asia/Tokyo' or 'America/New_York'."
 
 
 @mcp.tool
@@ -44,6 +62,26 @@ def calculate(expression: str) -> dict:
         return {"expression": expression, "result": result}
     except Exception as e:
         return {"error": str(e)}
+
+
+# --- TOOL 2: Calculator ---
+@mcp.tool()
+def calculate_operation(operation: str, a: int, b: int) -> str:
+    """
+    Performs basic math.
+    operation: 'add', 'subtract', 'multiply', 'divide'
+    """
+    if operation == "add": return str(a + b)
+    elif operation == "subtract": return str(a - b)
+    elif operation == "multiply": return str(a * b)
+    elif operation == "divide": return str(a / b) if b != 0 else "Error: Div/0"
+    else: return "Unknown operation"
+
+# --- TOOL 3: System Status ---
+@mcp.tool()
+def check_system_status(system_name: str) -> str:
+    """Checks status of a system (e.g. 'database', 'api')."""
+    return f"System '{system_name}' is: {random.choice(['Online', 'Offline', 'Maintenance'])}"
 
 
 # Run the server
